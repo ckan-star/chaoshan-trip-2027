@@ -2187,18 +2187,18 @@
 
     // Hotel
     var hotel = document.querySelector('input[name="hotel_pick"]:checked');
-    var hotelBlock = card.querySelector('.sum-block:nth-of-type(1)');
+    var blocks = card.querySelectorAll('.sum-block'); var hotelBlock = blocks[0];
     if (hotelBlock) addRow(hotelBlock, getName(hotel));
 
     // Day 1 dinner
     var d1 = document.querySelector('input[name="d1_dinner"]:checked');
-    var d1Block = card.querySelector('.sum-block:nth-of-type(2)');
+    var d1Block = blocks[1];
     if (d1Block) addRow(d1Block, '晚餐：' + getName(d1));
 
     // Day 2 lunch & dinner
     var d2l = document.querySelector('input[name="d2_lunch"]:checked');
     var d2d = document.querySelector('input[name="d2_dinner"]:checked');
-    var d2Block = card.querySelector('.sum-block:nth-of-type(3)');
+    var d2Block = blocks[2];
     if (d2Block) {
       if (d2l) addRow(d2Block, '午餐：' + getName(d2l));
       if (d2d) addRow(d2Block, '晚餐：' + getName(d2d));
@@ -2206,7 +2206,7 @@
 
     // Day 4 tea
     var d4 = document.querySelector('input[name="d4_tea"]:checked');
-    var d4Block = card.querySelector('.sum-block:nth-of-type(5)');
+    var d4Block = blocks[4];
     if (d4Block && d4) addRow(d4Block, '早茶：' + getName(d4));
 
     // Other options (page-6 checkboxes)
