@@ -1010,85 +1010,46 @@
 
 
 
+
+
+
 <script>
 (function() {
-  function getName(input) {
-    if (!input) return '';
-    var wrap = input.closest('.pick-wrap');
-    if (!wrap) return '';
-    var zh = wrap.querySelector('.item-name .zh');
-    return zh ? zh.textContent.trim() : '';
-  }
-
   function sync() {
     var card = document.querySelector('.summary-card');
     if (!card) return;
 
-    // Hide all static tick-rows
+    // Show all static tick-rows (they are checkboxes)
     var staticRows = card.querySelectorAll('.tick-row:not(.dyn)');
-    for (var i = 0; i < staticRows.length; i++) staticRows[i].style.display = 'none';
-
-    // Clear previous dynamic rows
-    var oldDyn = card.querySelectorAll('.dyn');
-    for (var j = 0; j < oldDyn.length; j++) oldDyn[j].remove();
-
-    // Helper to add a dynamic row
-    function addRow(block, text) {
-      if (!text) return;
-      var row = document.createElement('label');
-      row.className = 'tick-row dyn';
-      row.style.cssText = 'border:2px solid #8C2D19;background:#FFF5F0;border-radius:10px;margin:6px 0;display:flex;align-items:center;padding:8px;';
-      row.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + text + '</span>';
-      block.appendChild(row);
+    for (var i = 0; i < staticRows.length; i++) {
+      staticRows[i].style.display = 'flex';
     }
 
-    // Hotel
-    var hotel = document.querySelector('input[name="hotel_pick"]:checked');
-    var blocks = card.querySelectorAll('.sum-block'); var hotelBlock = blocks[0];
-    if (hotelBlock) addRow(hotelBlock, getName(hotel));
+    // Remove old dynamic confirmed list
+    var oldList = card.querySelector('.confirmed-list');
+    if (oldList) oldList.remove();
 
-    // Day 1 dinner
-    var d1 = document.querySelector('input[name="d1_dinner"]:checked');
-    var d1Block = blocks[1];
-    if (d1Block) addRow(d1Block, '晚餐：' + getName(d1));
+    // Build a clean confirmed list of checked items
+    var confirmed = document.createElement('div');
+    confirmed.className = 'confirmed-list';
+    confirmed.style.cssText = 'margin-top:16px; padding-top:12px; border-top:1.5px dashed #E5DEC9;';
+    confirmed.innerHTML = '<div class="sum-head" style="color:#0E5232;"><span class="zh">✅ 已確認清單</span><span class="en">✅ Confirmed List</span></div>';
 
-    // Day 2 lunch & dinner
-    var d2l = document.querySelector('input[name="d2_lunch"]:checked');
-    var d2d = document.querySelector('input[name="d2_dinner"]:checked');
-    var d2Block = blocks[2];
-    if (d2Block) {
-      if (d2l) addRow(d2Block, '午餐：' + getName(d2l));
-      if (d2d) addRow(d2Block, '晚餐：' + getName(d2d));
-    }
-
-    // Day 3 (fixed itinerary items)
-    var d3Block = blocks[3];
-    if (d3Block) {
-      addRow(d3Block, '龍湖古寨順停 ＋ 牌坊街電瓶車 ＋ 府城英歌館（11:00場）');
-      addRow(d3Block, '午餐：韓上樓午市（韓江畔）＋ 胡榮泉鴨母捻');
-      addRow(d3Block, '午後：廣濟橋登橋 ＆ 觀賞「過河拆橋」');
-    }
-
-    // Day 4 tea
-    var d4 = document.querySelector('input[name="d4_tea"]:checked');
-    var d4Block = blocks[4];
-    if (d4Block && d4) addRow(d4Block, '早茶：' + getName(d4));
-
-    // Other options (page-6 checkboxes)
-    var otherBlock = card.querySelector('.sum-block.other') || (function() {
-      var b = document.createElement('div');
-      b.className = 'sum-block other';
-      b.innerHTML = '<div class="sum-head"><span class="zh">✨ 其他已選</span></div>';
-      card.appendChild(b);
-      return b;
-    })();
-    var page6 = document.getElementById('page-6');
-    if (page6) {
-      var checks = page6.querySelectorAll('input[type="checkbox"]:checked');
-      for (var k = 0; k < checks.length; k++) {
-        addRow(otherBlock, getName(checks[k]));
+    var checked = card.querySelectorAll('.tick-row:not(.dyn) input:checked');
+    if (checked.length === 0) {
+      confirmed.innerHTML += '<div style="color:#999; font-size:14px; padding:8px;">（尚未勾選任何項目）</div>';
+    } else {
+      for (var j = 0; j < checked.length; j++) {
+        var row = checked[j].closest('.tick-row');
+        var zh = row.querySelector('.zh');
+        var text = zh ? zh.textContent.trim() : '';
+        var item = document.createElement('div');
+        item.style.cssText = 'border:2px solid #0E5232; background:#F0FFF4; border-radius:10px; margin:6px 0; padding:8px 12px; font-size:15px;';
+        item.innerHTML = '<span class="zh">' + text + '</span>';
+        confirmed.appendChild(item);
       }
     }
+    card.appendChild(confirmed);
   }
 
   if (document.readyState === 'loading') {
@@ -1097,7 +1058,7 @@
     sync();
   }
   document.addEventListener('change', function(e) {
-    if (e.target && (e.target.type === 'radio' || e.target.type === 'checkbox')) sync();
+    if (e.target && e.target.type === 'checkbox') sync();
   });
 })();
 </script>
