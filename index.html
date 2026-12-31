@@ -2144,64 +2144,44 @@
 
 
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  function getSelectedText(inputName) {
-    const checked = document.querySelector('input[name="' + inputName + '"]:checked');
-    if (!checked) return null;
-    const wrap = checked.closest('.pick-wrap');
-    if (!wrap) return null;
-    const zh = wrap.querySelector('.item-name .zh');
-    return zh ? zh.textContent.trim() : null;
-  }
 
-  function updateSummary() {
+
+
+<script>
+(function() {
+  function sync() {
     // Hotel
-    const hotelName = getSelectedText('hotel_pick');
-    const hotelBlock = document.querySelector('.sum-block:nth-of-type(1)');
-    if (hotelBlock) {
-      hotelBlock.querySelectorAll('.tick-row').forEach(r => r.style.display = 'none');
-      let dyn = hotelBlock.querySelector('.dynamic-hotel');
+    var hotelRadio = document.querySelector('input[name="hotel_pick"]:checked');
+    var hotelBlock = document.querySelector('.sum-block');
+    if (hotelBlock && hotelRadio) {
+      var wrap = hotelRadio.closest('.pick-wrap');
+      var nameEl = wrap ? wrap.querySelector('.item-name .zh') : null;
+      var name = nameEl ? nameEl.textContent.trim() : '';
+      // Hide all original tick-rows in hotel block
+      var rows = hotelBlock.querySelectorAll('.tick-row');
+      for (var i = 0; i < rows.length; i++) rows[i].style.display = 'none';
+      // Dynamic row
+      var dyn = hotelBlock.querySelector('.dyn-hotel');
       if (!dyn) {
         dyn = document.createElement('label');
-        dyn.className = 'tick-row dynamic-hotel';
-        dyn.style.cssText = 'border:2px solid #8C2D19; background:#FFF5F0; border-radius:10px; margin:6px 0;';
+        dyn.className = 'tick-row dyn-hotel';
+        dyn.style.cssText = 'border:2px solid #8C2D19;background:#FFF5F0;border-radius:10px;margin:6px 0;display:flex;align-items:center;padding:8px;';
         hotelBlock.appendChild(dyn);
       }
-      if (hotelName) {
-        dyn.innerHTML = '<input type="checkbox" checked disabled> <span class="zh">' + hotelName + '</span>';
-        dyn.style.display = 'flex';
-      } else {
-        dyn.style.display = 'none';
-      }
+      dyn.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + name + '</span>';
     }
-
-    // Day 1 dinner
-    const d1 = getSelectedText('d1_dinner');
-    const d1Row = document.querySelector('.sum-block:nth-of-type(2) .tick-row:nth-of-type(2) .zh');
-    if (d1Row && d1) d1Row.textContent = '晚餐：' + d1;
-
-    // Day 2 lunch
-    const d2l = getSelectedText('d2_lunch');
-    const d2lRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(2) .zh');
-    if (d2lRow && d2l) d2lRow.textContent = '午餐：' + d2l;
-
-    // Day 2 dinner
-    const d2d = getSelectedText('d2_dinner');
-    const d2dRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(4) .zh');
-    if (d2dRow && d2d) d2dRow.textContent = '晚餐：' + d2d;
-
-    // Day 4 tea
-    const d4 = getSelectedText('d4_tea');
-    const d4Row = document.querySelector('.sum-block:nth-of-type(5) .tick-row:nth-of-type(1) .zh');
-    if (d4Row && d4) d4Row.textContent = '早茶：' + d4;
   }
 
-  document.querySelectorAll('input[type="radio"]').forEach(el => {
-    el.addEventListener('change', updateSummary);
+  // Run now and on any radio change
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', sync);
+  } else {
+    sync();
+  }
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'hotel_pick') sync();
   });
-  updateSummary();
-});
+})();
 </script>
 
 </body>
