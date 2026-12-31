@@ -2134,6 +2134,9 @@
 
 
 
+
+
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
   function getHotelName() {
@@ -2145,13 +2148,10 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   function updateSummary() {
-    // --- Hotel section: show only the selected hotel ---
     const hotelName = getHotelName();
     const hotelBlock = document.querySelector('.sum-block:nth-of-type(1)');
     if (hotelBlock && hotelName) {
-      // Hide original 3 rows
       hotelBlock.querySelectorAll('.tick-row').forEach(r => r.style.display = 'none');
-      // Create or update dynamic row
       let dyn = hotelBlock.querySelector('.dynamic-hotel');
       if (!dyn) {
         dyn = document.createElement('label');
@@ -2163,7 +2163,6 @@ document.addEventListener('DOMContentLoaded', function() {
       dyn.style.display = 'flex';
     }
 
-    // --- Day 1 dinner ---
     const d1 = document.querySelector('input[name="d1_dinner"]:checked');
     if (d1) {
       const name = d1.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
@@ -2171,7 +2170,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (row && name) row.textContent = '晚餐：' + name;
     }
 
-    // --- Day 2 lunch ---
     const d2l = document.querySelector('input[name="d2_lunch"]:checked');
     if (d2l) {
       const name = d2l.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
@@ -2179,7 +2177,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (row && name) row.textContent = '午餐：' + name;
     }
 
-    // --- Day 2 dinner ---
     const d2d = document.querySelector('input[name="d2_dinner"]:checked');
     if (d2d) {
       const name = d2d.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
@@ -2187,7 +2184,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (row && name) row.textContent = '晚餐：' + name;
     }
 
-    // --- Day 4 tea ---
     const d4 = document.querySelector('input[name="d4_tea"]:checked');
     if (d4) {
       const name = d4.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
@@ -2196,7 +2192,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Run on load and on any change
   document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
     el.addEventListener('change', updateSummary);
   });
