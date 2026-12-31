@@ -2145,6 +2145,12 @@
 
 
 
+
+
+
+
+
+
 <script>
 (function() {
   function getName(input) {
@@ -2159,93 +2165,11 @@
     var card = document.querySelector('.summary-card');
     if (!card) return;
 
-    // Hide all static tick-rows
-    var staticRows = card.querySelectorAll('.tick-row:not(.dyn)');
-    for (var i = 0; i < staticRows.length; i++) staticRows[i].style.display = 'none';
-
-    // Clear previous dynamic rows
-    var oldDyn = card.querySelectorAll('.dyn');
-    for (var j = 0; j < oldDyn.length; j++) oldDyn[j].remove();
-
-    // Helper to add a dynamic row
-    function addRow(block, text) {
-      if (!text) return;
-      var row = document.createElement('label');
-      row.className = 'tick-row dyn';
-      row.style.cssText = 'border:2px solid #8C2D19;background:#FFF5F0;border-radius:10px;margin:6px 0;display:flex;align-items:center;padding:8px;';
-      row.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + text + '</span>';
-      block.appendChild(row);
-    }
-
-    // Hotel
-    var hotel = document.querySelector('input[name="hotel_pick"]:checked');
-    var blocks = card.querySelectorAll('.sum-block'); var hotelBlock = blocks[0];
-    if (hotelBlock) addRow(hotelBlock, getName(hotel));
-
-    // Day 1 dinner
-    var d1 = document.querySelector('input[name="d1_dinner"]:checked');
-    var d1Block = blocks[1];
-    if (d1Block) addRow(d1Block, '晚餐：' + getName(d1));
-
-    // Day 2 lunch & dinner
-    var d2l = document.querySelector('input[name="d2_lunch"]:checked');
-    var d2d = document.querySelector('input[name="d2_dinner"]:checked');
-    var d2Block = blocks[2];
-    if (d2Block) {
-      if (d2l) addRow(d2Block, '午餐：' + getName(d2l));
-      if (d2d) addRow(d2Block, '晚餐：' + getName(d2d));
-    }
-
-    // Day 4 tea
-    var d4 = document.querySelector('input[name="d4_tea"]:checked');
-    var d4Block = blocks[4];
-    if (d4Block && d4) addRow(d4Block, '早茶：' + getName(d4));
-
-    // Other options (page-6 checkboxes)
-    var otherBlock = card.querySelector('.sum-block.other') || (function() {
-      var b = document.createElement('div');
-      b.className = 'sum-block other';
-      b.innerHTML = '<div class="sum-head"><span class="zh">✨ 其他已選</span></div>';
-      card.appendChild(b);
-      return b;
-    })();
-    var page6 = document.getElementById('page-6');
-    if (page6) {
-      var checks = page6.querySelectorAll('input[type="checkbox"]:checked');
-      for (var k = 0; k < checks.length; k++) {
-        addRow(otherBlock, getName(checks[k]));
-      }
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', sync);
-  } else {
-    sync();
-  }
-  document.addEventListener('change', function(e) {
-    if (e.target && (e.target.type === 'radio' || e.target.type === 'checkbox')) sync();
-  });
-})();
-</script>
-
-
-<script>
-(function() {
-  function getName(input) {
-    if (!input) return '';
-    var wrap = input.closest('.pick-wrap');
-    if (!wrap) return '';
-    var zh = wrap.querySelector('.item-name .zh');
-    return zh ? zh.textContent.trim() : '';
-  }
-  function sync() {
-    var card = document.querySelector('.summary-card');
-    if (!card) return;
     var staticRows = card.querySelectorAll('.tick-row:not(.dyn)');
     for (var i = 0; i < staticRows.length; i++) staticRows[i].style.display = 'none';
     var oldDyn = card.querySelectorAll('.dyn');
     for (var j = 0; j < oldDyn.length; j++) oldDyn[j].remove();
+
     function addRow(block, text) {
       if (!text || !block) return;
       var row = document.createElement('label');
@@ -2254,19 +2178,50 @@
       row.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + text + '</span>';
       block.appendChild(row);
     }
+
     var blocks = card.querySelectorAll('.sum-block');
+
+    // Hotel
     var hotel = document.querySelector('input[name="hotel_pick"]:checked');
     if (blocks[0]) addRow(blocks[0], getName(hotel));
-    var d1 = document.querySelector('input[name="d1_dinner"]:checked');
-    if (blocks[1] && d1) addRow(blocks[1], '晚餐：' + getName(d1));
-    var d2l = document.querySelector('input[name="d2_lunch"]:checked');
-    var d2d = document.querySelector('input[name="d2_dinner"]:checked');
-    if (blocks[2]) {
+
+    // Day 1 (page-2): all checked checkboxes + dinner radio
+    var page2 = document.getElementById('page-2');
+    if (blocks[1] && page2) {
+      var d1checks = page2.querySelectorAll('input[type="checkbox"]:checked');
+      for (var k = 0; k < d1checks.length; k++) addRow(blocks[1], getName(d1checks[k]));
+      var d1dinner = document.querySelector('input[name="d1_dinner"]:checked');
+      if (d1dinner) addRow(blocks[1], '晚餐：' + getName(d1dinner));
+    }
+
+    // Day 2 (page-3)
+    var page3 = document.getElementById('page-3');
+    if (blocks[2] && page3) {
+      var d2checks = page3.querySelectorAll('input[type="checkbox"]:checked');
+      for (var k = 0; k < d2checks.length; k++) addRow(blocks[2], getName(d2checks[k]));
+      var d2l = document.querySelector('input[name="d2_lunch"]:checked');
+      var d2d = document.querySelector('input[name="d2_dinner"]:checked');
       if (d2l) addRow(blocks[2], '午餐：' + getName(d2l));
       if (d2d) addRow(blocks[2], '晚餐：' + getName(d2d));
     }
-    var d4 = document.querySelector('input[name="d4_tea"]:checked');
-    if (blocks[4] && d4) addRow(blocks[4], '早茶：' + getName(d4));
+
+    // Day 3 (page-4)
+    var page4 = document.getElementById('page-4');
+    if (blocks[3] && page4) {
+      var d3checks = page4.querySelectorAll('input[type="checkbox"]:checked');
+      for (var k = 0; k < d3checks.length; k++) addRow(blocks[3], getName(d3checks[k]));
+    }
+
+    // Day 4 (page-5)
+    var page5 = document.getElementById('page-5');
+    if (blocks[4] && page5) {
+      var d4checks = page5.querySelectorAll('input[type="checkbox"]:checked');
+      for (var k = 0; k < d4checks.length; k++) addRow(blocks[4], getName(d4checks[k]));
+      var d4tea = document.querySelector('input[name="d4_tea"]:checked');
+      if (d4tea) addRow(blocks[4], '早茶：' + getName(d4tea));
+    }
+
+    // Other (page-6)
     var page6 = document.getElementById('page-6');
     if (page6) {
       var otherBlock = card.querySelector('.sum-block.other');
@@ -2280,6 +2235,7 @@
       for (var m = 0; m < others.length; m++) addRow(otherBlock, getName(others[m]));
     }
   }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync);
   else sync();
   document.addEventListener('change', function(e) {
