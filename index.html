@@ -2130,32 +2130,80 @@
 </main>
 
 
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+  function getLabel(input) {
+    if (!input) return '';
+    const wrap = input.closest('.pick-wrap') || input.closest('label');
+    const nameEl = wrap?.querySelector('.item-name');
+    if (nameEl) {
+      const zh = nameEl.querySelector('.zh');
+      return zh ? zh.textContent.trim() : nameEl.textContent.trim();
+    }
+    return input.value || '已選';
+  }
+
   function updateSummary() {
-    // Hotel
-    const hotel = document.querySelector('input[name="hotel"]:checked');
-    const hotelSummary = document.querySelector('.sum-block:nth-of-type(1)');
-    if (hotel && hotelSummary) {
-      hotelSummary.querySelectorAll('.tick-row').forEach(r => r.style.display = 'none');
-      const label = hotel.closest('.pick-wrap')?.querySelector('.item-name')?.textContent?.trim() || '已選酒店';
-      let row = hotelSummary.querySelector('.dynamic-hotel');
-      if (!row) {
-        row = document.createElement('label');
-        row.className = 'tick-row dynamic-hotel';
-        hotelSummary.appendChild(row);
+    // Hotel (radio name="hotel_pick")
+    const hotel = document.querySelector('input[name="hotel_pick"]:checked');
+    const hotelRows = document.querySelectorAll('.sum-block:nth-of-type(1) .tick-row');
+    hotelRows.forEach(r => r.style.display = 'none');
+    if (hotel) {
+      const label = getLabel(hotel);
+      let dyn = document.querySelector('.dynamic-hotel');
+      if (!dyn) {
+        dyn = document.createElement('label');
+        dyn.className = 'tick-row dynamic-hotel';
+        hotelRows[0]?.parentElement?.appendChild(dyn);
       }
-      row.innerHTML = '<input type="checkbox" checked disabled> ' + label;
-      row.style.display = 'flex';
+      dyn.innerHTML = '<input type="checkbox" checked disabled> <span class="zh">' + label + '</span>';
+      dyn.style.display = 'flex';
     }
 
-    // Simple note if no JS sync desired - just clarify
+    // Day 1 dinner
+    const d1 = document.querySelector('input[name="d1_dinner"]:checked');
+    const d1Row = document.querySelector('.sum-block:nth-of-type(2) .tick-row:nth-of-type(2)');
+    if (d1 && d1Row) {
+      const label = getLabel(d1);
+      d1Row.querySelector('.zh').textContent = '晚餐：' + label;
+    }
+
+    // Day 2 lunch
+    const d2l = document.querySelector('input[name="d2_lunch"]:checked');
+    const d2lRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(2)');
+    if (d2l && d2lRow) {
+      const label = getLabel(d2l);
+      d2lRow.querySelector('.zh').textContent = '午餐：' + label;
+    }
+
+    // Day 2 dinner
+    const d2d = document.querySelector('input[name="d2_dinner"]:checked');
+    const d2dRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(4)');
+    if (d2d && d2dRow) {
+      const label = getLabel(d2d);
+      d2dRow.querySelector('.zh').textContent = '晚餐：' + label;
+    }
+
+    // Day 4 tea
+    const d4 = document.querySelector('input[name="d4_tea"]:checked');
+    const d4Row = document.querySelector('.sum-block:nth-of-type(5) .tick-row:nth-of-type(1)');
+    if (d4 && d4Row) {
+      const label = getLabel(d4);
+      d4Row.querySelector('.zh').textContent = '早茶：' + label;
+    }
+
+    // Update note
     const note = document.querySelector('.summary-card .sum-head');
-    if (note && !note.dataset.noted) {
-      note.innerHTML += '<div style="font-size:13px;font-weight:500;color:#666;margin-top:4px;">（此清單為手動確認，請對照前面已選項目勾選）</div>';
-      note.dataset.noted = '1';
+    if (note && !note.dataset.synced) {
+      const tip = document.createElement('div');
+      tip.style.cssText = 'font-size:13px;font-weight:500;color:#2a6;margin-top:4px;';
+      tip.textContent = '✓ 以下清單會自動反映前面的選擇（可再手動調整）';
+      note.appendChild(tip);
+      note.dataset.synced = '1';
     }
   }
+
   document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
     el.addEventListener('change', updateSummary);
   });
