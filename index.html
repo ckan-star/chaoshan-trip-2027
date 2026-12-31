@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>潮汕4天3夜家庭慢遊・自選行程畫冊（2027年1月20–23日）</title>
+<title>潮汕4天3夜・自選畫冊（2027年1月20–23日）</title>
 <style>
   :root {
     --primary: #8C2D19;
@@ -791,7 +791,7 @@
 
     <a class="day-overview-card" href="#page-6">
       <div class="do-head">
-        <span><span class="zh">✨ 其他備選：街頭小吃・夜粥・可選景點</span><span class="en">✨ More Options: Street Eats, Congee & Extra Spots</span></span>
+        <span><span class="zh">✨ 其他備選（建議：小吃放第1天下午；夜粥可放第2或3晚；景點按興趣加入）</span><span class="en">✨ More Options: Street Eats, Congee & Extra Spots</span></span>
         <span class="do-go"><span class="zh">查看詳情 →</span><span class="en">View →</span></span>
       </div>
       <div class="do-body zh">老媽宮粽球、西天巷蠔烙、愛西干面、廣場豆花、蝦蟹砂鍋粥、西堤公園、老媽宮、石炮台、開元寺</div>
@@ -2049,7 +2049,7 @@
         </tr>
         <tr>
           <td><strong><span class="zh">景點門票與輪渡</span><span class="en">Tickets & Ferry</span></strong></td>
-          <td><span class="zh">約 ¥680（陳慈黌 ¥56×4［未計現場長者優惠］、廣濟橋 ¥20×2、英歌館 ¥88×2＋¥38×2、索道 ¥40×4、輪渡 ¥1×4）</span><span class="en">Approx. ¥680 (Chen Cihong ¥56×4 [before on-site senior discount], Guangji Bridge ¥20×2, Yingge Hall ¥88×2+¥38×2, Cable Car ¥40×4, Ferry ¥1×4)</span></td>
+          <td><span class="zh">約 ¥680（陳慈黉 ¥56×4、廣濟橋 ¥20×2［僅計2人登橋］、英歌館 ¥88×2＋¥38×2、索道 ¥40×4［可選，非必去］、輪渡 ¥1×4）</span><span class="en">Approx. ¥680 (Chen Cihong ¥56×4 [before on-site senior discount], Guangji Bridge ¥20×2, Yingge Hall ¥88×2+¥38×2, Cable Car ¥40×4, Ferry ¥1×4)</span></td>
         </tr>
         <tr>
           <td><strong><span class="zh">預計總開支（4人合計）</span><span class="en">Estimated Grand Total</span></strong></td>
@@ -2128,6 +2128,40 @@
   </section>
 
 </main>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  function updateSummary() {
+    // Hotel
+    const hotel = document.querySelector('input[name="hotel"]:checked');
+    const hotelSummary = document.querySelector('.sum-block:nth-of-type(1)');
+    if (hotel && hotelSummary) {
+      hotelSummary.querySelectorAll('.tick-row').forEach(r => r.style.display = 'none');
+      const label = hotel.closest('.pick-wrap')?.querySelector('.item-name')?.textContent?.trim() || '已選酒店';
+      let row = hotelSummary.querySelector('.dynamic-hotel');
+      if (!row) {
+        row = document.createElement('label');
+        row.className = 'tick-row dynamic-hotel';
+        hotelSummary.appendChild(row);
+      }
+      row.innerHTML = '<input type="checkbox" checked disabled> ' + label;
+      row.style.display = 'flex';
+    }
+
+    // Simple note if no JS sync desired - just clarify
+    const note = document.querySelector('.summary-card .sum-head');
+    if (note && !note.dataset.noted) {
+      note.innerHTML += '<div style="font-size:13px;font-weight:500;color:#666;margin-top:4px;">（此清單為手動確認，請對照前面已選項目勾選）</div>';
+      note.dataset.noted = '1';
+    }
+  }
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
+    el.addEventListener('change', updateSummary);
+  });
+  updateSummary();
+});
+</script>
 
 </body>
 </html>
