@@ -2147,32 +2147,34 @@
 
 
 
+
+
+
 <script>
 (function() {
   function sync() {
-    // Hotel
     var hotelRadio = document.querySelector('input[name="hotel_pick"]:checked');
     var hotelBlock = document.querySelector('.sum-block');
-    if (hotelBlock && hotelRadio) {
-      var wrap = hotelRadio.closest('.pick-wrap');
-      var nameEl = wrap ? wrap.querySelector('.item-name .zh') : null;
-      var name = nameEl ? nameEl.textContent.trim() : '';
-      // Hide all original tick-rows in hotel block
-      var rows = hotelBlock.querySelectorAll('.tick-row');
-      for (var i = 0; i < rows.length; i++) rows[i].style.display = 'none';
-      // Dynamic row
-      var dyn = hotelBlock.querySelector('.dyn-hotel');
-      if (!dyn) {
-        dyn = document.createElement('label');
-        dyn.className = 'tick-row dyn-hotel';
-        dyn.style.cssText = 'border:2px solid #8C2D19;background:#FFF5F0;border-radius:10px;margin:6px 0;display:flex;align-items:center;padding:8px;';
-        hotelBlock.appendChild(dyn);
-      }
-      dyn.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + name + '</span>';
+    if (!hotelBlock || !hotelRadio) return;
+    var wrap = hotelRadio.closest('.pick-wrap');
+    var nameEl = wrap ? wrap.querySelector('.item-name .zh') : null;
+    var name = nameEl ? nameEl.textContent.trim() : '';
+
+    // Hide only the original static rows (not the dynamic one)
+    var rows = hotelBlock.querySelectorAll('.tick-row:not(.dyn-hotel)');
+    for (var i = 0; i < rows.length; i++) rows[i].style.display = 'none';
+
+    // Create or update dynamic row
+    var dyn = hotelBlock.querySelector('.dyn-hotel');
+    if (!dyn) {
+      dyn = document.createElement('label');
+      dyn.className = 'tick-row dyn-hotel';
+      hotelBlock.appendChild(dyn);
     }
+    dyn.style.cssText = 'border:2px solid #8C2D19;background:#FFF5F0;border-radius:10px;margin:6px 0;display:flex;align-items:center;padding:8px;';
+    dyn.innerHTML = '<input type="checkbox" checked disabled style="margin-right:8px;"> <span class="zh">' + name + '</span>';
   }
 
-  // Run now and on any radio change
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', sync);
   } else {
@@ -2186,3 +2188,4 @@
 
 </body>
 </html><!-- v=1798687442 -->
+</html>
