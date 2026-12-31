@@ -1061,6 +1061,14 @@
       if (d2d) addRow(d2Block, '晚餐：' + getName(d2d));
     }
 
+    // Day 3 (fixed itinerary items)
+    var d3Block = blocks[3];
+    if (d3Block) {
+      addRow(d3Block, '龍湖古寨順停 ＋ 牌坊街電瓶車 ＋ 府城英歌館（11:00場）');
+      addRow(d3Block, '午餐：韓上樓午市（韓江畔）＋ 胡榮泉鴨母捻');
+      addRow(d3Block, '午後：廣濟橋登橋 ＆ 觀賞「過河拆橋」');
+    }
+
     // Day 4 tea
     var d4 = document.querySelector('input[name="d4_tea"]:checked');
     var d4Block = blocks[4];
