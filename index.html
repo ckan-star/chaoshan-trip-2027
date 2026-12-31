@@ -2141,94 +2141,66 @@
 
 
 
+
+
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  function getHotelName() {
-    const checked = document.querySelector('input[name="hotel_pick"]:checked');
+  function getSelectedText(inputName) {
+    const checked = document.querySelector('input[name="' + inputName + '"]:checked');
     if (!checked) return null;
-    const card = checked.closest('.pick-wrap') || checked.closest('.hotel-card') || checked.parentElement;
-    const nameEl = card?.querySelector('.item-name .zh') || card?.querySelector('.item-name');
-    return nameEl ? nameEl.textContent.trim() : null;
+    const wrap = checked.closest('.pick-wrap');
+    if (!wrap) return null;
+    const zh = wrap.querySelector('.item-name .zh');
+    return zh ? zh.textContent.trim() : null;
   }
 
   function updateSummary() {
-    const hotelName = getHotelName();
+    // Hotel
+    const hotelName = getSelectedText('hotel_pick');
     const hotelBlock = document.querySelector('.sum-block:nth-of-type(1)');
-    if (hotelBlock && hotelName) {
+    if (hotelBlock) {
       hotelBlock.querySelectorAll('.tick-row').forEach(r => r.style.display = 'none');
       let dyn = hotelBlock.querySelector('.dynamic-hotel');
       if (!dyn) {
         dyn = document.createElement('label');
         dyn.className = 'tick-row dynamic-hotel';
-        dyn.style.cssText = 'border-color:#8C2D19; background:#FFF5F0;';
+        dyn.style.cssText = 'border:2px solid #8C2D19; background:#FFF5F0; border-radius:10px; margin:6px 0;';
         hotelBlock.appendChild(dyn);
       }
-      dyn.innerHTML = '<input type="checkbox" checked disabled> <span class="zh">' + hotelName + '</span>';
-      dyn.style.display = 'flex';
+      if (hotelName) {
+        dyn.innerHTML = '<input type="checkbox" checked disabled> <span class="zh">' + hotelName + '</span>';
+        dyn.style.display = 'flex';
+      } else {
+        dyn.style.display = 'none';
+      }
     }
 
-    const d1 = document.querySelector('input[name="d1_dinner"]:checked');
-    if (d1) {
-      const name = d1.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
-      const row = document.querySelector('.sum-block:nth-of-type(2) .tick-row:nth-of-type(2) .zh');
-      if (row && name) row.textContent = '晚餐：' + name;
-    }
+    // Day 1 dinner
+    const d1 = getSelectedText('d1_dinner');
+    const d1Row = document.querySelector('.sum-block:nth-of-type(2) .tick-row:nth-of-type(2) .zh');
+    if (d1Row && d1) d1Row.textContent = '晚餐：' + d1;
 
-    const d2l = document.querySelector('input[name="d2_lunch"]:checked');
-    if (d2l) {
-      const name = d2l.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
-      const row = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(2) .zh');
-      if (row && name) row.textContent = '午餐：' + name;
-    }
+    // Day 2 lunch
+    const d2l = getSelectedText('d2_lunch');
+    const d2lRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(2) .zh');
+    if (d2lRow && d2l) d2lRow.textContent = '午餐：' + d2l;
 
-    const d2d = document.querySelector('input[name="d2_dinner"]:checked');
-    if (d2d) {
-      const name = d2d.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
-      const row = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(4) .zh');
-      if (row && name) row.textContent = '晚餐：' + name;
-    }
+    // Day 2 dinner
+    const d2d = getSelectedText('d2_dinner');
+    const d2dRow = document.querySelector('.sum-block:nth-of-type(3) .tick-row:nth-of-type(4) .zh');
+    if (d2dRow && d2d) d2dRow.textContent = '晚餐：' + d2d;
 
-    const d4 = document.querySelector('input[name="d4_tea"]:checked');
-    if (d4) {
-      const name = d4.closest('.pick-wrap')?.querySelector('.item-name .zh')?.textContent?.trim() || '';
-      const row = document.querySelector('.sum-block:nth-of-type(5) .tick-row:nth-of-type(1) .zh');
-      if (row && name) row.textContent = '早茶：' + name;
-    }
+    // Day 4 tea
+    const d4 = getSelectedText('d4_tea');
+    const d4Row = document.querySelector('.sum-block:nth-of-type(5) .tick-row:nth-of-type(1) .zh');
+    if (d4Row && d4) d4Row.textContent = '早茶：' + d4;
   }
 
-  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => {
+  document.querySelectorAll('input[type="radio"]').forEach(el => {
     el.addEventListener('change', updateSummary);
   });
-  
-    // --- Other options (page-6) ---
-    const otherBlock = document.querySelector('.sum-block.other-items') || (function() {
-      const blocks = document.querySelectorAll('.sum-block');
-      const last = blocks[blocks.length - 1];
-      const newBlock = document.createElement('div');
-      newBlock.className = 'sum-block other-items';
-      newBlock.innerHTML = '<div class="sum-head"><span class="zh">✨ 其他已選項目</span><span class="en">✨ Other Selected Items</span></div>';
-      last.parentElement.insertBefore(newBlock, last.nextSibling);
-      return newBlock;
-    })();
-
-    // Clear previous dynamic other items
-    otherBlock.querySelectorAll('.dynamic-other').forEach(el => el.remove());
-
-    // Collect checked items from page-6
-    const page6 = document.getElementById('page-6');
-    if (page6) {
-      page6.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-        const nameEl = cb.closest('.pick-wrap')?.querySelector('.item-name .zh') ||
-                       cb.closest('label')?.querySelector('.item-name .zh') ||
-                       cb.parentElement?.querySelector('.item-name .zh');
-        const name = nameEl ? nameEl.textContent.trim() : '已選項目';
-        const row = document.createElement('label');
-        row.className = 'tick-row dynamic-other';
-        row.innerHTML = '<input type="checkbox" checked disabled> <span class="zh">' + name + '</span>';
-        otherBlock.appendChild(row);
-      });
-    }
-updateSummary();
+  updateSummary();
 });
 </script>
 
